@@ -20,7 +20,6 @@ configs/    smoke.yaml (5 câu), full.yaml (500 câu)
 data/       MATH-500 (nguồn: HuggingFaceH4/MATH-500)
 src/ttc/    grading, models, search, analysis, store
 scripts/    run_gpu.py (cần GPU), analyze.py (chỉ CPU)
-kaggle/     build_notebook.py
 tests/      chạy được không cần GPU
 results/    kết quả, hình, bảng
 ttc-results/ kết quả gốc của đợt chạy 200 câu (.pkl)
@@ -44,23 +43,14 @@ Dựng lại số liệu của đợt chạy đầu (200 câu):
 python scripts/analyze.py --legacy ttc-results --run results/legacy-200
 ```
 
-## Chạy thí nghiệm trên Kaggle (GPU T4 x2)
+## Chạy thí nghiệm (GPU)
 
-Notebook được **sinh từ mã nguồn** trong repo, không viết tay. Cần Kaggle CLI và `~/.kaggle/kaggle.json`.
-
-```bash
-python kaggle/build_notebook.py --config smoke --stages sample,score,beam_4_2,look1_4_2,greedy --user <tài-khoản>
-kaggle kernels push -p kaggle/build --accelerator NvidiaTeslaT4
-kaggle kernels output <tài-khoản>/ttc-smoke -p .
-```
-
-Chạy đầy đủ, chia hai lần vì mỗi phiên tối đa 12 giờ:
+Cần máy có GPU (đã chạy trên Kaggle T4 x2).
 
 ```bash
-# Lần 1
-python kaggle/build_notebook.py --config full --stages sample,score,greedy,beam_4_2,beam_4_4,beam_16_4,beam_64_4 --user <tài-khoản>
-# Lần 2: chạy tiếp từ output lần 1
-python kaggle/build_notebook.py --config full --name ttc-full-2 --input-kernel <tài-khoản>/ttc-full --stages beam_64_8,look1_4_2,look1_16_4 --user <tài-khoản>
+pip install -r requirements-gpu.txt
+python scripts/run_gpu.py --config configs/smoke.yaml --stages sample,score,beam_4_2,look1_4_2,greedy
+python scripts/run_gpu.py --config configs/full.yaml --stages sample,score,greedy,beam_4_2,beam_4_4,beam_16_4,beam_64_4
 ```
 
 Bước: `sample` (64 lời giải mỗi câu), `score` (điểm PRM), `greedy` (các model lớn),
