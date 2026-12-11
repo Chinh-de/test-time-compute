@@ -1,0 +1,17 @@
+name: smoke
+data: data/math500.jsonl
+limit: 5
+policy_model: Qwen/Qwen2.5-0.5B-Instruct
+prm_model: Skywork/Skywork-o1-Open-PRM-Qwen-2.5-1.5B
+n_samples: 8
+temperature: 0.8
+max_tokens: 1024
+step_max_tokens: 256
+max_rounds: 40
+seed: 0
+chunk: 5
+tree_questions: 5
+time_limit_h: 1.0
+greedy_models:   # đủ cả 7B vì chạy 2 GPU là chỗ dễ lỗi nhất
+  - {repo: Qwen/Qwen2.5-0.5B-Instruct, tp: 1}
+  - {repo: Qwen/Qwen2.5-7B-Instruct, tp: 2}

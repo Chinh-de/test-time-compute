@@ -1,0 +1,9 @@
+config.bat
+node_modules
+__pycache__/
+.venv/
+.pytest_cache/
+kaggle/build/
+docs/PLAN.md
+.vscode/
+notes/

@@ -1,0 +1,19 @@
+name: full
+data: data/math500.jsonl
+limit: null            # null = đủ 500 câu
+policy_model: Qwen/Qwen2.5-0.5B-Instruct
+prm_model: Skywork/Skywork-o1-Open-PRM-Qwen-2.5-1.5B
+n_samples: 64
+temperature: 0.8
+max_tokens: 1024       # độ dài tối đa của một lời giải
+step_max_tokens: 256   # độ dài tối đa của một bước khi search
+max_rounds: 40
+seed: 0
+chunk: 10              # số câu mỗi đợt checkpoint
+tree_questions: 50     # lưu cây search của bấy nhiêu câu đầu
+time_limit_h: 11.0
+greedy_models:
+  - {repo: Qwen/Qwen2.5-0.5B-Instruct, tp: 1}
+  - {repo: Qwen/Qwen2.5-1.5B-Instruct, tp: 1}
+  - {repo: Qwen/Qwen2.5-3B-Instruct, tp: 1}
+  - {repo: Qwen/Qwen2.5-7B-Instruct, tp: 2}

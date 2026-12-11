@@ -1,0 +1,4 @@
+vllm==0.11.0
+transformers>=4.56,<5
+math-verify[antlr4_13_2]
+pyyaml
