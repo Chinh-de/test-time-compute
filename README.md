@@ -22,7 +22,7 @@ src/ttc/    grading, models, search, analysis, store
 scripts/    run_gpu.py (cần GPU), analyze.py (chỉ CPU)
 tests/      chạy được không cần GPU
 results/    kết quả, hình, bảng
-ttc-results/ kết quả gốc của đợt chạy 200 câu (.pkl)
+ttc-results/ kết quả chạy 200 câu (.pkl)
 ```
 
 ## Chạy trên máy cá nhân (không cần GPU)
@@ -37,7 +37,7 @@ pytest
 python scripts/analyze.py --run results/full
 ```
 
-Dựng lại số liệu của đợt chạy đầu (200 câu):
+Dựng lại số liệu 200 câu:
 
 ```bash
 python scripts/analyze.py --legacy ttc-results --run results/legacy-200
