@@ -17,8 +17,57 @@
 | Nguyễn Minh Phúc | 102220246 | [@minucedev](https://github.com/minucedev) |
 | Nguyễn Triệu Huy | 102220233 | [@HuyTrieuNg](https://github.com/HuyTrieuNg) |
 
-Đóng góp mã theo từng thành viên: [Contributors](https://github.com/Chinh-de/test-time-compute/graphs/contributors),
-[lịch sử commit](https://github.com/Chinh-de/test-time-compute/commits/main).
+## Phân công công việc
+
+Phần lớn thí nghiệm chạy trên Kaggle (GPU T4 x2 hoặc CPU), nên mỗi việc dưới đây dẫn tới notebook tương ứng.
+Có hai đợt chạy: đợt 1 trên 200 câu đầu của MATH-500 (Huy chạy thử nghiệm ban đầu, Phúc phân tích tiếp), đợt 2 trên đủ 500 câu (Định).
+
+### Nguyễn Chế Định ([@Chinh-de](https://github.com/Chinh-de)): chạy đủ 500 câu, phân tích và demo web
+
+- Cài đặt pipeline (`src/ttc/`, `scripts/run_gpu.py`, `configs/`), các script phân tích 500 câu (`scripts/analyze_*.py`) và kết quả trong `results/full500/`.
+- Demo web (`web/`, `scripts/export_web_data.py`).
+- Chạy trên Kaggle (tài khoản `chinhde`, `bodoict`). Mỗi mục dưới đây chia thành nhiều phiên chạy song song hoặc nối tiếp cho cùng một phần việc:
+
+| Phần việc | Notebook Kaggle |
+|---|---|
+| Sinh 64 lời giải mỗi câu và chấm PRM | [ttc-full500-samples](https://www.kaggle.com/code/chinhde/ttc-full500-samples) |
+| Beam search N=4, 16, 64 (chia nhiều phiên cho các câu cuối và các câu còn thiếu) | [ttc-full500-beam](https://www.kaggle.com/code/chinhde/ttc-full500-beam), [ttc-full500-beam-rev](https://www.kaggle.com/code/chinhde/ttc-full500-beam-rev), [ttc-full500-beam-gap](https://www.kaggle.com/code/chinhde/ttc-full500-beam-gap) |
+| Greedy của model 0,5B, 1,5B, 3B, 7B (Mục 7) | [ttc-full500-greedy](https://www.kaggle.com/code/chinhde/ttc-full500-greedy) |
+| Lookahead k=3, N=4 và N=16 (N=16 chia song song, 80 câu cuối chạy riêng) | [ttc-lookahead500-n4](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n4), [ttc-lookahead500-n16](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n16), [ttc-lookahead500-n16-tail](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n16-tail) |
+
+Các bản tải về nằm trong `notebooks/` (`full500-*.ipynb`, `ttc-lookahead.ipynb`); `notebooks/reproduce-500.ipynb` chạy lại toàn bộ phân tích 500 câu.
+
+### Nguyễn Triệu Huy ([@HuyTrieuNg](https://github.com/HuyTrieuNg)): chạy thử nghiệm ban đầu trên 200 câu, tổng hợp kết quả cuối trên 500 câu
+
+Kết quả thô của đợt này nằm trong `ttc-results/` (.pkl).
+
+| Phần việc | Notebook Kaggle (tài khoản `huychieu`) | Bản tải về |
+|---|---|---|
+| Mục 5: search với PRM. Beam search cấu hình (N, M), thử cả M=4 và M=√N, chia thành 3 phiên bản chạy: (4, 2), (4, 4), (16, 4); (64, 4); (64, 8) | [test-time-compute-demo](https://www.kaggle.com/code/huychieu/test-time-compute-demo) | `notebooks/test-time-compute-demo.ipynb` |
+| Mục 7: đổi pretraining lấy test-time compute | [pretrain-vs-test-time](https://www.kaggle.com/code/huychieu/pretrain-vs-test-time) | `notebooks/pretrain-vs-test-time.ipynb` |
+| Vẽ hình | [plot-test-time-compute](https://www.kaggle.com/code/huychieu/plot-test-time-compute) | `notebooks/plot-test-time-compute.ipynb` |
+
+Tổng hợp kết quả cuối cho báo cáo, trên 500 câu (không có link Kaggle, chạy trực tiếp từ repo):
+
+| Phần việc | Notebook | Kết quả |
+|---|---|---|
+| Ablation trên 500 câu: cách gộp đáp án, độ khó, AUROC của PRM, mức trùng dự đoán | `notebooks/ablation-aggregation-difficulty.ipynb` | `results/ablation500/` (các file `.csv`, `fig_aggregation.png`, `fig_co_predicted.png`) |
+| So sánh với bài báo, các hình 1 đến 6 cho báo cáo | `notebooks/summary-vs-paper.ipynb` | `results/summary/` (`paper_comparison.csv`, `fig1` đến `fig6`), `report/hinh1-*.png`, `report/hinh5-*.png` |
+
+### Nguyễn Minh Phúc ([@minucedev](https://github.com/minucedev)): phân tích và mở rộng trên 200 câu
+
+Chạy trên Kaggle, tài khoản `minucelowcode`. Mã tương ứng trong `scripts/ttc-*.py`.
+
+| Phần việc | Notebook Kaggle |
+|---|---|
+| Phân tích Mục 5 (CPU) | [ttc-analysis-cpu](https://www.kaggle.com/code/minucelowcode/ttc-analysis-cpu) |
+| Vẽ hình (CPU) | [ttc-plot-figures-cpu](https://www.kaggle.com/code/minucelowcode/ttc-plot-figures-cpu) |
+| Sinh 128 mẫu độc lập (GPU) | [ttc-indep-bins-gpu](https://www.kaggle.com/code/minucelowcode/ttc-indep-bins-gpu) |
+| Phân tích bin độc lập (CPU) | [ttc-indep-analysis-cpu](https://www.kaggle.com/code/minucelowcode/ttc-indep-analysis-cpu) |
+| Mục 7: greedy các model lớn (GPU) | [ttc-sec7-pretrain-vs-test-time](https://www.kaggle.com/code/minucelowcode/ttc-sec7-pretrain-vs-test-time) |
+| Mục 7: khoảng tin cậy (CPU) | [ttc-sec7-ci-cpu](https://www.kaggle.com/code/minucelowcode/ttc-sec7-ci-cpu) |
+| Lookahead (GPU) | [ttc-lookahead-gpu](https://www.kaggle.com/code/minucelowcode/ttc-lookahead-gpu) |
+| Lookahead: khoảng tin cậy (CPU) | [ttc-lookahead-ci-cpu](https://www.kaggle.com/code/minucelowcode/ttc-lookahead-ci-cpu) |
 
 ## Giới thiệu
 
@@ -110,19 +159,6 @@ npm run dev          # hoặc npm run build rồi mở dist/
 
 Một trang: thử thách đọc hai lời giải so với PRM, bảng đáp án (phiếu so với điểm PRM) kèm đọc từng lời giải, đường cong kết quả,
 và thanh trượt beam tăng cấp. Dữ liệu dựng bằng `scripts/export_web_data.py`.
-
-## Notebook Kaggle
-
-| Notebook | Nội dung |
-|---|---|
-| [ttc-full500-samples](https://www.kaggle.com/code/chinhde/ttc-full500-samples) | sinh 64 lời giải mỗi câu và chấm PRM |
-| [ttc-full500-beam](https://www.kaggle.com/code/chinhde/ttc-full500-beam) | beam N=4, 16, 64 |
-| [ttc-full500-beam-rev](https://www.kaggle.com/code/chinhde/ttc-full500-beam-rev) | beam, phiên chạy các câu cuối |
-| [ttc-full500-beam-gap](https://www.kaggle.com/code/chinhde/ttc-full500-beam-gap) | beam, các câu còn thiếu |
-| [ttc-full500-greedy](https://www.kaggle.com/code/chinhde/ttc-full500-greedy) | greedy của model 0,5B, 1,5B, 3B, 7B |
-| [ttc-lookahead500-n4](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n4) | lookahead k=3, N=4 |
-| [ttc-lookahead500-n16](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n16) | lookahead k=3, N=16 |
-| [ttc-lookahead500-n16-tail](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n16-tail) | lookahead N=16, 80 câu cuối chạy song song |
 
 ## Nguồn
 
