@@ -1,5 +1,27 @@
 # Tái lập Snell et al. (2024): Scaling LLM Test-Time Compute
 
+| | |
+|---|---|
+| **Học phần** | Các hệ thống thông minh |
+| **Lớp sinh hoạt** | 22T_DT5 |
+| **Lớp học phần** | 22Nh10 |
+| **Đơn vị** | Khoa Công nghệ Thông tin, Trường Đại học Bách khoa, Đại học Đà Nẵng |
+| **Đề tài (bài báo)** | Snell, Lee, Xu, Kumar (2024). *Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters*. [arXiv:2408.03314](https://arxiv.org/abs/2408.03314) |
+| **Nhóm** | 03 |
+
+**Thành viên**
+
+| Họ và tên | MSSV | GitHub |
+|---|---|---|
+| Nguyễn Chế Định | 102220223 | [@Chinh-de](https://github.com/Chinh-de) |
+| Nguyễn Minh Phúc | 102220246 | [@minucedev](https://github.com/minucedev) |
+| Nguyễn Triệu Huy | 102220233 | [@HuyTrieuNg](https://github.com/HuyTrieuNg) |
+
+Đóng góp mã theo từng thành viên: [Contributors](https://github.com/Chinh-de/test-time-compute/graphs/contributors),
+[lịch sử commit](https://github.com/Chinh-de/test-time-compute/commits/main).
+
+## Giới thiệu
+
 Tái lập ở quy mô nhỏ Mục 5 (search với process reward model) và Mục 7 (đổi pretraining compute lấy
 test-time compute) của bài *Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling
 Model Parameters*. Mục 6 (revision) không được tái lập.
