@@ -1,0 +1,17 @@
+﻿Nhận định trong bài báo,Nguồn,Kết quả của nhóm (500 câu),Đánh giá
+PRM Best-of-N weighted tốt hơn bỏ phiếu đa số,"§5.3, Hình 3–4","Hơn ở mọi N ≥ 2; N=64: 57,4% so với 48,3% (+9,1)",Khớp
+Beam tốt hơn Best-of-N khi ngân sách nhỏ,"§5.3, Hình 3 trái","N=4: +4,2; N=16: +9,3 điểm",Khớp
+"Khi tăng ngân sách, lợi thế của beam giảm dần, beam có lúc thua Best-of-N","§5.3, Hình 3 trái","Chênh beam − BoN: +4,2 / +9,3 / +7,6 ở N=4/16/64. Chênh có thu hẹp sau N=16 nhưng beam chưa thua đến N=64 (bài báo chạy đến 256)",Một phần
+"Câu dễ (nhóm 1–2): beam giảm khi tăng ngân sách do khai thác PRM, Best-of-N thì không","§5.3, Hình 3 phải","Nhóm 2: beam 88 → 96 → 92, Best-of-N 78,1 → 93,9 → 96,0; ở N=64 Best-of-N ≥ beam ở nhóm 1–2",Khớp (mức nhẹ)
+Câu trung bình (nhóm 3–4): beam hơn Best-of-N đều đặn,"§5.3, Hình 3 phải","Nhóm 4: +4,1 / +20,8 / +24,0; nhóm 3 hơn rõ ở N=16, gần bằng ở N=64",Khớp
+Câu khó nhất (nhóm 5): không phương pháp nào tiến bộ đáng kể,"§5.3, Hình 3 phải","Beam đạt 2 / 11 / 18% ở N=4/16/64; Best-of-N gần 0 (nhóm độc lập: 2,9–7,0%)",Một phần
+Lookahead kém các phương pháp khác ở cùng chi phí,"§5.3, Hình 3 trái","Chi phí 16: thua beam N=16 -12,0 [-15,6; -8,2]; chi phí 64: thua beam N=64 -6,6 [-10,6; -2,6]",Khớp
+Tổng hợp bằng điểm bước cuối (last) tốt hơn min và prod,"§5.1, Phụ lục E","AUROC trong câu: last 0,873, min 0,839, prod 0,765. Best-of-N N=64: last − min +1,8 [+0,2; +3,6], last − prod +3,4 [+1,0; +6,0]",Khớp
+Compute-optimal gần vượt Best-of-N với ít hơn 4 lần compute (16 so với 64),"§5.3, Hình 4; Tóm tắt","Compute-optimal N=16: 62,3% > Best-of-N N=64: 57,4%",Khớp (vượt hẳn)
+Chọn phương pháp theo độ khó tốt hơn dùng một phương pháp cố định,"§3.1, §5.3","Compute-optimal − beam: -0,8 / -0,1 / -0,5 ở N=4/16/64 (ở N ≤ 16 mọi nhóm đều chọn beam). Chỉ ở N=64, chọn trên 200 câu cũ và đo trên 300 câu mới: CO dự đoán − beam +2,3 [+0,0; +4,7]",Không khớp ở N ≤ 16; ở N=64 sát ngưỡng
+Độ khó dự đoán bằng verifier gần bằng độ khó oracle,"§3.2, Hình 4","Dự đoán − oracle: +0,0 [−0,4; +0,4] / −0,0 [−0,5; +0,3] / +0,7 [−1,0; +2,3] ở N=4/16/64. Nhưng bin chỉ trùng 62% và ở N ≤ 16 mọi bin chọn beam. PRM hiệu chỉnh tốt (ECE 0,027)",Khớp (bằng chứng yếu)
+R ≫ 1: tăng pretraining (model lớn) có lợi hơn test-time,"§7, Hình 9","R=22: 1,5B: -18,8 [-22,3; -15,4]; 3B: -15,4 [-19,2; -11,5]; 7B: -11,1 [-15,1; -7,1]",Khớp
+R ≪ 1: test-time trên model nhỏ thắng model lớn hơn khoảng 14 lần (ở câu dễ và trung bình),"§7, Hình 1, Hình 9","R=0,16: 7B (15,4×) -8,9 [-12,5; -5,4] (bị cắt ở N=64); 3B +1,9 [-1,4; +5,4]; 1,5B +6,9 [+3,3; +10,5]",Không khớp với 14×; chỉ đúng với model gấp 3×
+Câu dễ: test-time thay được pretraining; câu khó: pretraining thắng,"§7, Hình 9","7B, R=0,16, nhóm 1→5: +1,9 / -1,7 / -8,1 / -12,8 / -23,8","Một phần (đúng xu hướng, lệch về phía model lớn)"
+Revision tuần tự và tỉ lệ tuần tự/song song tối ưu,"§6, Hình 6–8",Không làm,Chưa kiểm tra
+PRM tốt hơn ORM,"§5.1, Phụ lục F","Không làm (dùng PRM có sẵn, không có ORM)",Chưa kiểm tra
