@@ -1,0 +1,7 @@
+method,questions,accuracy,beam64,diff,ci_low,ci_high,mean_N,mean_tokens
+cascade (t=0.8),new_300,60.7,58.7,2.0,-0.7,4.7,40.6,33224
+cascade,all_500_crossfit,66.7,65.0,1.7,0.0,3.5,39.4,31146
+"cascade, pooled PRM^2 (t=0.8)",new_300,61.7,58.7,3.0,0.0,6.0,40.6,33224
+"cascade, pooled PRM^2",all_500_crossfit,68.3,65.0,3.3,1.5,5.3,40.9,32055
+beam N=64,new_300,58.7,58.7,0.0,0.0,0.0,64.0,42400
+beam N=64,all_500_crossfit,65.0,65.0,0.0,0.0,0.0,64.0,39027

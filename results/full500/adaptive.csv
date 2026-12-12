@@ -1,0 +1,11 @@
+method,budget,diff_vs_uniform,ci_low,ci_high
+threshold on best PRM,8,1.0,0.7,1.4
+threshold on best PRM,12,0.6,0.2,1.0
+threshold on best PRM,16,0.4,-0.1,1.0
+threshold on best PRM,24,-0.1,-0.8,0.7
+threshold on best PRM,32,0.5,-0.2,1.1
+predicted gain,8,2.3,1.6,3.0
+predicted gain,12,2.0,1.3,2.8
+predicted gain,16,1.9,1.1,2.7
+predicted gain,24,1.5,0.7,2.4
+predicted gain,32,1.1,0.3,1.9

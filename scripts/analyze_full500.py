@@ -176,7 +176,54 @@ def main():
     write("pretrain_vs_testtime.csv", ["model", "M", "R", "N_equal", "N_used", "test_time", "greedy", "diff",
                                        "ci_low", "ci_high", "bin1", "bin2", "bin3", "bin4", "bin5"], rows)
 
-    for name in ("accuracy.csv", "pretrain_vs_testtime.csv"):
+    # ---------- cải tiến trên beam: cascade và gộp cây ----------
+    count = np.array([[n] * 500 for n in LEVELS], float)
+    # câu không rút được đáp án nào thì độ tin cậy 0 (để cascade tăng cấp)
+    conf = np.array([[max((s for _, s in finals[n, i]), default=0.0)
+                      if any(key is not None for (key, _), _ in finals[n, i]) else 0.0 for i in Q] for n in LEVELS])
+    single = np.array([beam[n] for n in LEVELS])
+    pooled = np.array([[vote(sum((finals[m, i] for m in LEVELS[:k + 1]), []), "sq") for i in Q]
+                       for k in range(3)])
+    rows = []
+
+    def record(name, scope, acc, ref, n_mean, token_mean):
+        rows.append([name, scope, pct(acc), pct(ref), *interval(acc - ref), round(float(n_mean), 1),
+                     round(float(token_mean))])
+
+    for name, table in (("cascade", single), ("cascade, pooled PRM^2", pooled)):
+        # ngưỡng chọn trên 200 câu cũ, đo trên 300 câu mới
+        cand = []
+        for t in GRID:
+            ok, n, _ = C.cascade(table[:, old], conf[:, old], count[:, old], t)
+            if n.mean() <= 64:
+                cand.append((ok.mean(), -n.mean(), t))
+        t = max(cand)[2]
+        ok, n, _ = C.cascade(table[:, new], conf[:, new], count[:, new], t)
+        _, tok, _ = C.cascade(table[:, new], conf[:, new], cost[:, new], t)
+        record(f"{name} (t={t})", "new_300", ok, beam[64][new], n.mean(), tok.mean())
+        # học chéo hai nửa trên cả 500 câu
+        accs, ns, toks = [], [], []
+        for seed in range(40):
+            r = C.cross_fit(table, conf, count, GRID, 64, E.split_halves(500, seed))
+            accs.append(r["adaptive"])
+            ns.append(r["cost"].mean())
+            toks.append(np.cumsum(cost, 0)[r["level"], Q].mean())
+        record(name, "all_500_crossfit", np.mean(accs, 0), beam[64], np.mean(ns), np.mean(toks))
+    for scope, ids in (("new_300", new), ("all_500_crossfit", Q)):
+        record("beam N=64", scope, beam[64][ids], beam[64][ids], 64, cost[2, ids].mean())
+    write("beam_improvements.csv", ["method", "questions", "accuracy", "beam64", "diff", "ci_low", "ci_high",
+                                    "mean_N", "mean_tokens"], rows)
+
+    # ---------- phân bổ thích ứng trên Best-of-N ----------
+    plays = list(E.replays(correct, answers, prm, tokens, repeats=100))
+    folds = E.split_halves(500, 0)
+    results = {"threshold on best PRM": E.run_signal(plays, "best", (8, 12, 16, 24, 32), folds=folds),
+               "predicted gain": E.run_gain(plays, (8, 12, 16, 24, 32), folds=folds)}
+    rows = [[name, b, *interval(res[b]["adaptive"] - res[b]["uniform_same_tokens"])]
+            for name, res in results.items() for b in res]
+    write("adaptive.csv", ["method", "budget", "diff_vs_uniform", "ci_low", "ci_high"], rows)
+
+    for name in ("accuracy.csv", "pretrain_vs_testtime.csv", "beam_improvements.csv", "adaptive.csv"):
         print(f"\n== {name}\n{(OUT / name).read_text('utf-8')}")
 
 
