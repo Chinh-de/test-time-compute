@@ -1,0 +1,4 @@
+phương pháp,chi phí (lời giải),token/câu,độ chính xác (%),chênh so với lookahead [95% CI]
+"Lookahead N=16, k=3",64,32884,58.4,
+Beam N=16,16,10396,62.4,-4.0 [-7.4; -0.6]
+Beam N=64,64,39027,65.0,-6.6 [-10.6; -2.6]
