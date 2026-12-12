@@ -214,7 +214,16 @@ def main():
     write("beam_improvements.csv", ["method", "questions", "accuracy", "beam64", "diff", "ci_low", "ci_high",
                                     "mean_N", "mean_tokens"], rows)
 
-    for name in ("accuracy.csv", "pretrain_vs_testtime.csv", "beam_improvements.csv"):
+    # ---------- phân bổ thích ứng trên Best-of-N ----------
+    plays = list(E.replays(correct, answers, prm, tokens, repeats=100))
+    folds = E.split_halves(500, 0)
+    results = {"threshold on best PRM": E.run_signal(plays, "best", (8, 12, 16, 24, 32), folds=folds),
+               "predicted gain": E.run_gain(plays, (8, 12, 16, 24, 32), folds=folds)}
+    rows = [[name, b, *interval(res[b]["adaptive"] - res[b]["uniform_same_tokens"])]
+            for name, res in results.items() for b in res]
+    write("adaptive.csv", ["method", "budget", "diff_vs_uniform", "ci_low", "ci_high"], rows)
+
+    for name in ("accuracy.csv", "pretrain_vs_testtime.csv", "beam_improvements.csv", "adaptive.csv"):
         print(f"\n== {name}\n{(OUT / name).read_text('utf-8')}")
 
 
