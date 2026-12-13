@@ -20,22 +20,7 @@
 ## Phân công công việc
 
 Phần lớn thí nghiệm chạy trên Kaggle (GPU T4 x2 hoặc CPU), nên mỗi việc dưới đây dẫn tới notebook tương ứng.
-Có hai đợt chạy: đợt 1 trên 200 câu đầu của MATH-500 (Huy chạy thử nghiệm ban đầu, Phúc phân tích tiếp), đợt 2 trên đủ 500 câu (Định).
-
-### Nguyễn Chế Định ([@Chinh-de](https://github.com/Chinh-de)): chạy đủ 500 câu, phân tích và demo web
-
-- Cài đặt pipeline (`src/ttc/`, `scripts/run_gpu.py`, `configs/`), các script phân tích 500 câu (`scripts/analyze_*.py`) và kết quả trong `results/full500/`.
-- Demo web (`web/`, `scripts/export_web_data.py`).
-- Chạy trên Kaggle (tài khoản `chinhde`, `bodoict`). Mỗi mục dưới đây chia thành nhiều phiên chạy song song hoặc nối tiếp cho cùng một phần việc:
-
-| Phần việc | Notebook Kaggle |
-|---|---|
-| Sinh 64 lời giải mỗi câu và chấm PRM | [ttc-full500-samples](https://www.kaggle.com/code/chinhde/ttc-full500-samples) |
-| Beam search N=4, 16, 64 (chia nhiều phiên cho các câu cuối và các câu còn thiếu) | [ttc-full500-beam](https://www.kaggle.com/code/chinhde/ttc-full500-beam), [ttc-full500-beam-rev](https://www.kaggle.com/code/chinhde/ttc-full500-beam-rev), [ttc-full500-beam-gap](https://www.kaggle.com/code/chinhde/ttc-full500-beam-gap) |
-| Greedy của model 0,5B, 1,5B, 3B, 7B (Mục 7) | [ttc-full500-greedy](https://www.kaggle.com/code/chinhde/ttc-full500-greedy) |
-| Lookahead k=3, N=4 và N=16 (N=16 chia song song, 80 câu cuối chạy riêng) | [ttc-lookahead500-n4](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n4), [ttc-lookahead500-n16](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n16), [ttc-lookahead500-n16-tail](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n16-tail) |
-
-Các bản tải về nằm trong `notebooks/` (`full500-*.ipynb`, `ttc-lookahead.ipynb`); `notebooks/reproduce-500.ipynb` chạy lại toàn bộ phân tích 500 câu.
+Có hai đợt chạy: đợt 1 trên 200 câu đầu của MATH-500 (Huy chạy thử nghiệm ban đầu, Phúc phân tích tiếp), đợt 2 trên đủ 500 câu (Định chạy và phân tích, Huy tổng hợp kết quả cho báo cáo).
 
 ### Nguyễn Triệu Huy ([@HuyTrieuNg](https://github.com/HuyTrieuNg)): chạy thử nghiệm ban đầu trên 200 câu, tổng hợp kết quả cuối trên 500 câu
 
@@ -76,6 +61,37 @@ Kết quả chính trên 200 câu (khoảng tin cậy 95%, bootstrap ghép cặp
 | So sánh với model lớn: khoảng tin cậy (CPU) | [ttc-sec7-ci-cpu](https://www.kaggle.com/code/minucelowcode/ttc-sec7-ci-cpu) | `scripts/ttc-sec7-ci.py` |
 | Lookahead k=3 và chạy lại beam (GPU) | [ttc-lookahead-gpu](https://www.kaggle.com/code/minucelowcode/ttc-lookahead-gpu) | `notebooks/ttc-lookahead.ipynb` |
 | Lookahead: khoảng tin cậy (CPU) | [ttc-lookahead-ci-cpu](https://www.kaggle.com/code/minucelowcode/ttc-lookahead-ci-cpu) | `scripts/ttc-lookahead-ci.py` |
+
+### Nguyễn Chế Định ([@Chinh-de](https://github.com/Chinh-de)): chạy đủ 500 câu, phân tích, cải tiến beam tăng cấp và demo web
+
+- Pipeline chạy lại được: `src/ttc/` (chấm đáp án, gọi model, search, phân tích, lưu kết quả), `configs/`, `tests/` (chạy không cần GPU), `scripts/run_gpu.py`, `scripts/analyze.py`.
+- Chạy đủ 500 câu trên Kaggle (bảng dưới): 64 lời giải mỗi câu và điểm PRM, beam N=4, 16, 64, greedy 4 model, lookahead k=3.
+- Phân tích 500 câu, tách 200 câu đã dùng khi thiết kế và 300 câu mới để kiểm chứng: `scripts/analyze_full500.py`, `scripts/analyze_lookahead.py` (gộp nhiều phiên chạy theo chỉ số câu), `scripts/analyze_extras.py` (độ khó chia bằng mẫu độc lập, hiệu chỉnh PRM); kết quả trong `results/full500/`.
+- Dữ liệu thô 500 câu và mô tả từng file: [results/full500/data/README.md](results/full500/data/README.md); `notebooks/reproduce-500.ipynb` chạy lại toàn bộ phân tích trên CPU.
+- Cải tiến ngoài phần tái lập: beam tăng cấp. Xem [notebooks/cascade-beam.ipynb](notebooks/cascade-beam.ipynb) (cài đặt, bảng và hình so sánh, chỉ cần CPU) và mục [Cải tiến](#cải-tiến) bên dưới.
+- Demo web: `web/`, `scripts/export_web_data.py`.
+- Chạy trên Kaggle (tài khoản `chinhde`, `bodoict`). Mỗi mục dưới đây chia thành nhiều phiên chạy song song hoặc nối tiếp cho cùng một phần việc:
+
+| Phần việc | Notebook Kaggle |
+|---|---|
+| Chạy thử pipeline trên vài câu, đo tốc độ chấm PRM để chọn cấu hình | [ttc-smoke](https://www.kaggle.com/code/chinhde/ttc-smoke), [pipeline-smoke](https://www.kaggle.com/code/bodoict/pipeline-smoke), [ttc-prm-speed](https://www.kaggle.com/code/chinhde/ttc-prm-speed) |
+| Sinh 64 lời giải mỗi câu và chấm PRM | [ttc-full500-samples](https://www.kaggle.com/code/chinhde/ttc-full500-samples) |
+| Beam search N=4, 16, 64 (chia nhiều phiên cho các câu cuối và các câu còn thiếu) | [ttc-full500-beam](https://www.kaggle.com/code/chinhde/ttc-full500-beam), [ttc-full500-beam-rev](https://www.kaggle.com/code/chinhde/ttc-full500-beam-rev), [ttc-full500-beam-gap](https://www.kaggle.com/code/chinhde/ttc-full500-beam-gap) |
+| Greedy của model 0,5B, 1,5B, 3B, 7B (Mục 7) | [ttc-full500-greedy](https://www.kaggle.com/code/chinhde/ttc-full500-greedy) |
+| Lookahead k=3, N=4 và N=16 (N=16 chia song song, 80 câu cuối chạy riêng) | [ttc-lookahead500-n4](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n4), [ttc-lookahead500-n16](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n16), [ttc-lookahead500-n16-tail](https://www.kaggle.com/code/bodoict/ttc-lookahead500-n16-tail) |
+
+Bản tải về trong `notebooks/`: `pipeline-smoke.ipynb`, `full500-samples.ipynb`, `full500-beam.ipynb`, `full500-greedy.ipynb`; `reproduce-500.ipynb` chạy lại phân tích 500 câu.
+
+#### Cải tiến
+
+Dựa trên việc PRM hiệu chỉnh tốt (ECE 0,027 trên 32.000 lời giải), nên điểm PRM dùng được làm tín hiệu để quyết định có tính thêm hay không.
+Khoảng tin cậy 95% bootstrap ghép cặp; "kiểm chứng chéo" là chọn tham số trên một nửa 500 câu, đo trên nửa còn lại rồi đổi vai.
+
+| Cải tiến | Cách làm | Kết quả | Notebook và mã |
+|---|---|---|---|
+| Beam tăng cấp | Chạy beam N=4; nếu điểm PRM cao nhất chưa đạt ngưỡng thì lên N=16, rồi N=64. Lời giải của mọi bậc gộp lại, bỏ phiếu theo bình phương điểm PRM | So với beam N=64: +3,3 [+1,5; +5,3] với trung bình khoảng 41 lời giải (500 câu, kiểm chứng chéo); +3,0 [+0,0; +6,0] trên 300 câu mới (ngưỡng 0,8) | [notebooks/cascade-beam.ipynb](notebooks/cascade-beam.ipynb): giải thích, cài đặt, ví dụ từng câu, bảng kết quả trên 300 câu mới và 500 câu, hình so sánh với majority, Best-of-N, beam cố định (chạy dưới 1 phút trên CPU). Mã dùng cho báo cáo: `src/ttc/cascade.py`, `scripts/analyze_full500.py` |
+
+Giới hạn: trên 300 câu mới, beam tăng cấp chỉ vừa chạm ngưỡng ý nghĩa.
 
 ## Giới thiệu
 
@@ -151,7 +167,6 @@ Khoảng tin cậy 95% bằng bootstrap ghép cặp.
 - Chọn phương pháp theo độ khó (kiểm chứng chéo) không hơn beam đơn thuần.
 - Cùng FLOPs, 0,5B không thắng 7B; chỉ thắng 1,5B khi tỉ lệ suy luận/huấn luyện lớn (R=0,16).
 - Beam tăng cấp 4→16→64 dừng theo điểm PRM, gộp bỏ phiếu PRM²: +3,3 [1,5; 5,3] ở N trung bình 41 (500 câu, kiểm chứng chéo); +3,0 [0,0; 6,0] trên 300 câu chưa dùng khi thiết kế.
-- Chia ngân sách thích ứng theo lợi dự đoán cho Best-of-N: hơn chia đều +1,1 đến +2,3 điểm ở cùng số token, ngân sách 8 đến 32 (kiểm chứng chéo 500 câu).
 - Lookahead gộp nhiều file theo chỉ số câu: `python scripts/analyze_lookahead.py 16 <file1> <file2>` (xem docstring trong script).
 
 Khoảng 30 biến thể đã thử trên 200 câu đầu, nên số 500 câu hơi lạc quan; 300 câu còn lại là kiểm tra sạch hơn.
