@@ -54,20 +54,28 @@ Tổng hợp kết quả cuối cho báo cáo, trên 500 câu (không có link K
 | Ablation trên 500 câu: cách gộp đáp án, độ khó, AUROC của PRM, mức trùng dự đoán | `notebooks/ablation-aggregation-difficulty.ipynb` | `results/ablation500/` (các file `.csv`, `fig_aggregation.png`, `fig_co_predicted.png`) |
 | So sánh với bài báo, các hình 1 đến 6 cho báo cáo | `notebooks/summary-vs-paper.ipynb` | `results/summary/` (`paper_comparison.csv`, `fig1` đến `fig6`), `report/hinh1-*.png`, `report/hinh5-*.png` |
 
-### Nguyễn Minh Phúc ([@minucedev](https://github.com/minucedev)): phân tích và mở rộng trên 200 câu
+### Nguyễn Minh Phúc ([@minucedev](https://github.com/minucedev)): bổ sung khoảng tin cậy, độ khó độc lập, Mục 7 và lookahead trên 200 câu
 
-Chạy trên Kaggle, tài khoản `minucelowcode`. Mã tương ứng trong `scripts/ttc-*.py`.
+- Mã: `scripts/ttc-*.py` (chạy trên Kaggle CPU, mỗi script 1 đến 2 phút), `notebooks/ttc-lookahead.ipynb`.
+- Kết quả, bảng, hình và nhận xét: `results/section5/`, `results/section7/`, `results/lookahead/` (mỗi thư mục có README riêng).
+- Chạy trên Kaggle, tài khoản `minucelowcode`.
 
-| Phần việc | Notebook Kaggle |
-|---|---|
-| Phân tích Mục 5 (CPU) | [ttc-analysis-cpu](https://www.kaggle.com/code/minucelowcode/ttc-analysis-cpu) |
-| Vẽ hình (CPU) | [ttc-plot-figures-cpu](https://www.kaggle.com/code/minucelowcode/ttc-plot-figures-cpu) |
-| Sinh 128 mẫu độc lập (GPU) | [ttc-indep-bins-gpu](https://www.kaggle.com/code/minucelowcode/ttc-indep-bins-gpu) |
-| Phân tích bin độc lập (CPU) | [ttc-indep-analysis-cpu](https://www.kaggle.com/code/minucelowcode/ttc-indep-analysis-cpu) |
-| Mục 7: greedy các model lớn (GPU) | [ttc-sec7-pretrain-vs-test-time](https://www.kaggle.com/code/minucelowcode/ttc-sec7-pretrain-vs-test-time) |
-| Mục 7: khoảng tin cậy (CPU) | [ttc-sec7-ci-cpu](https://www.kaggle.com/code/minucelowcode/ttc-sec7-ci-cpu) |
-| Lookahead (GPU) | [ttc-lookahead-gpu](https://www.kaggle.com/code/minucelowcode/ttc-lookahead-gpu) |
-| Lookahead: khoảng tin cậy (CPU) | [ttc-lookahead-ci-cpu](https://www.kaggle.com/code/minucelowcode/ttc-lookahead-ci-cpu) |
+Kết quả chính trên 200 câu (khoảng tin cậy 95%, bootstrap ghép cặp theo câu hỏi):
+
+- Best-of-N hơn majority 8,7 đến 12,2 điểm ở mọi N từ 2 trở lên. Chọn phương pháp theo độ khó, bin chia bằng 128 mẫu độc lập: 71,9% ở N=16, hơn Best-of-N ở N=64 (65,5%) nhưng chưa hơn beam M=8 cố định (75,1% so với 76,5% ở N=64).
+- Mục 7: 0,5B thắng 1,5B khi R=0,16 (+11,8 [+6,3; +17,4]) và thua 7B ở mọi R (−9,4 đến −10,3).
+- Lookahead k=3 thua beam khi tính cùng chi phí (−10,8 và −7,5). Beam N=16 chạy lại 3 lần cho 71,5, 70,5 và 69,0.
+
+| Phần việc | Notebook Kaggle | Mã trong repo |
+|---|---|---|
+| Phân tích Mục 5: khoảng tin cậy, so sánh cách gộp điểm, compute-optimal (CPU) | [ttc-analysis-cpu](https://www.kaggle.com/code/minucelowcode/ttc-analysis-cpu) | `scripts/ttc-analysis.py` |
+| Vẽ hình (CPU) | [ttc-plot-figures-cpu](https://www.kaggle.com/code/minucelowcode/ttc-plot-figures-cpu) | `notebooks/plot-test-time-compute.ipynb` |
+| Sinh thêm 128 mẫu độc lập mỗi câu để chia độ khó (GPU) | [ttc-indep-bins-gpu](https://www.kaggle.com/code/minucelowcode/ttc-indep-bins-gpu) | chỉ có trên Kaggle |
+| Chia độ khó bằng 128 mẫu độc lập (CPU) | [ttc-indep-analysis-cpu](https://www.kaggle.com/code/minucelowcode/ttc-indep-analysis-cpu) | `scripts/ttc-indep-analysis.py` |
+| Mục 7: greedy các model lớn (GPU) | [ttc-sec7-pretrain-vs-test-time](https://www.kaggle.com/code/minucelowcode/ttc-sec7-pretrain-vs-test-time) | `notebooks/pretrain-vs-test-time.ipynb` |
+| Mục 7: khoảng tin cậy (CPU) | [ttc-sec7-ci-cpu](https://www.kaggle.com/code/minucelowcode/ttc-sec7-ci-cpu) | `scripts/ttc-sec7-ci.py` |
+| Lookahead k=3 và chạy lại beam (GPU) | [ttc-lookahead-gpu](https://www.kaggle.com/code/minucelowcode/ttc-lookahead-gpu) | `notebooks/ttc-lookahead.ipynb` |
+| Lookahead: khoảng tin cậy (CPU) | [ttc-lookahead-ci-cpu](https://www.kaggle.com/code/minucelowcode/ttc-lookahead-ci-cpu) | `scripts/ttc-lookahead-ci.py` |
 
 ## Giới thiệu
 
