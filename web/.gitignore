@@ -1,2 +1,4 @@
 node_modules
 dist
+# dữ liệu từng câu (khoảng 160 MB), tạo bằng python scripts/export_web_data.py
+public/data/q/

@@ -175,13 +175,14 @@ Dữ liệu thô nằm trong `results/full500/data/`; nguồn tải, cấu trúc
 ## Demo web
 
 ```bash
+python scripts/export_web_data.py   # tạo dữ liệu từng câu (khoảng 20 giây)
 cd web
 npm install
-npm run dev          # hoặc npm run build rồi mở dist/
+npm run dev                         # hoặc npm run build rồi mở dist/
 ```
 
-Một trang: thử thách đọc hai lời giải so với PRM, bảng đáp án (phiếu so với điểm PRM) kèm đọc từng lời giải, đường cong kết quả,
-và thanh trượt beam tăng cấp. Dữ liệu dựng bằng `scripts/export_web_data.py`.
+Bốn tab: tổng quan kết quả, lịch sử các lần chạy (cấu hình, số liệu, log), nhật ký từng câu trong đủ 500 câu (mỗi chiến thuật
+chọn đáp án ra sao) và so sánh hai chiến thuật theo từng câu. Chi tiết ở [web/README.md](web/README.md).
 
 ## Nguồn
 

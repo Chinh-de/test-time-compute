@@ -1,32 +1,34 @@
-# Demo web: test-time compute
+# Demo web: test-time compute trên MATH-500
 
-Trang demo React (Vite), một trang cuộn dọc gồm ba bước, dành cho phần demo 5 phút. Dữ liệu là kết quả chạy thật trên đủ
-500 câu MATH-500 với Qwen2.5-0.5B-Instruct và PRM Skywork-o1-Open-PRM-1.5B.
+Trang React (Vite) trình bày kết quả giai đoạn 500 câu: Qwen2.5-0.5B-Instruct sinh lời giải, PRM
+Skywork-o1-Open-PRM-1.5B chấm điểm từng bước. Mọi số liệu được tính từ dữ liệu thô trong `results/full500/data`.
 
-| Bước | Thao tác | Điều cần thấy |
-|---|---|---|
-| 1. Một câu hỏi, nhiều lời giải | Chọn câu (nên thử các câu có ★), bấm N = 1, 4, 16, 64, bấm một ô để xem điểm PRM từng bước | Mỗi ô là một lời giải (xanh đúng, đỏ sai). Bỏ phiếu đa số và PRM Best-of-N chọn ra đáp án khác nhau |
-| 2. Kết quả | Chỉ xem | Đường độ chính xác theo N; phần khớp và không khớp paper |
-| 3. Cải tiến | Bấm một trong ba mức hoặc kéo ngưỡng | Beam tăng cấp so với beam N=64: số lời giải, token, độ chính xác, khoảng tin cậy 95% (tính ngay trong trình duyệt, trên 300 câu chưa dùng khi thiết kế phương pháp) |
+| Tab | Nội dung |
+|---|---|
+| Thí nghiệm (mặc định) | Chọn một câu, xem từng chiến thuật chạy có hoạt ảnh: majority và Best-of-N (64 lời giải gom thành cột đáp án, chiều cao theo phiếu hoặc điểm PRM), beam search và lookahead (cây dựng lại từ các bước chung của lời giải cuối, rồi bỏ phiếu), beam tăng cấp (các bậc so với ngưỡng, gộp PRM²), chọn theo độ khó (nhóm độ khó, tỉ lệ chọn chiến thuật). Bấm một lời giải để đọc từng bước kèm điểm PRM |
+| Tổng quan | Số chính, độ chính xác theo ngân sách (RQ1), theo độ khó và compute-optimal (RQ2), đổi pretrain lấy test-time (RQ3), cải tiến của nhóm, đối chiếu các nhận định chính của bài báo gốc |
+| Nhật ký 500 câu | Chọn bất kỳ câu nào (lọc theo mức, nhóm độ khó, chiến thuật đúng/sai). Mỗi chiến thuật có log từng bước: gom phiếu, điểm PRM, đáp án được chọn, beam theo bậc dừng ở đâu, compute-optimal chọn gì. Đọc được mọi lời giải kèm điểm PRM từng bước |
+
+Log trong demo được **tái hiện từ dữ liệu đã lưu**, không phải console gốc của Kaggle (notebook được commit không kèm
+output). Beam search chỉ lưu lời giải cuối và điểm bước cuối, nên nhật ký không có cây tìm kiếm từng vòng.
 
 ## Chạy
 
 ```bash
+python scripts/export_web_data.py   # từ thư mục gốc repo; khoảng 20 giây nhờ cache chấm điểm
 cd web
 npm install
-npm run dev        # mở http://localhost:5173
-npm run build      # bản tĩnh trong web/dist
+npm run dev                         # http://localhost:5173
+npm run build                       # bản tĩnh trong web/dist
 ```
 
-Cần Node 18 trở lên. Dữ liệu nằm sẵn trong `public/data/`. Tạo lại từ kết quả gốc (cần Python, sau khi chạy
-`scripts/analyze_full500.py`; mất khoảng 25 phút vì chấm lại toàn bộ lời giải):
+`export_web_data.py` ghi `summary.json`, `runs.json`, `index.json` (có trong git) và `public/data/q/<i>.json`,
+chi tiết từng câu (khoảng 160 MB, không commit). Phải chạy script này trước thì tab Nhật ký mới mở được lời giải.
 
-```bash
-python scripts/export_web_data.py
-```
+## Lưu ý về số liệu
 
-## Hạn chế
-
-- Bước 1 chỉ có 24 câu minh họa trong 500 câu (9 câu mà PRM cứu được đáp án đa số, 15 câu trải đều các mức khó), chọn có chủ đích, không đại diện cho toàn tập.
-- Bước 3 tính cascade trong trình duyệt từ kết quả beam đã chạy sẵn, không chạy model.
-- Số cải tiến có phần lạc quan vì đã thử nhiều biến thể; số trên 300 câu mới là phép kiểm chứng sạch hơn.
+- Majority và Best-of-N @64 lấy giá trị kỳ vọng qua 300 lần xáo thứ tự (giống `analyze_full500.py`). Khi hoà phiếu
+  thì kết quả phụ thuộc thứ tự, nên một số câu hiện "≈x% đúng".
+- Beam theo bậc trong tab Thí nghiệm và nhật ký dùng ngưỡng cố định 0,8 cho cả 500 câu (68,6%). Con số 68,3% trong báo cáo
+  là kiểm định chéo.
+- Compute-optimal được chọn theo nhóm độ khó, nên với từng câu chỉ hiện phương pháp mà nhóm của câu đó chọn.

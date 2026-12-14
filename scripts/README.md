@@ -21,7 +21,7 @@ Chạy từ thư mục gốc của repo. Các script phân tích và xuất dữ
 
 | Script | Lệnh | Đọc | Ghi |
 |---|---|---|---|
-| `export_web_data.py` | `python scripts/export_web_data.py` (khoảng 25 phút vì chấm lại bằng math-verify) | `results/full500/data/` | `web/public/data/questions.json` (24 câu × 64 lời giải), `cascade.json` (đúng/sai, độ tin cậy, token từng câu), `tables.json` |
+| `export_web_data.py` | `python scripts/export_web_data.py` (khoảng 20 giây, dùng cache `results/full500/cache/grades.json`) | `results/full500/data/`, các bảng `.csv` của `analyze_full500.py` | `web/public/data/summary.json` (bảng kết quả), `runs.json` (các lần chạy và log), `index.json` (đúng/sai, token của 500 câu × 13 chiến thuật), `q/<i>.json` (chi tiết từng câu, không commit) |
 
 Sau khi xuất: `cd web && npm run build`.
 

@@ -1,25 +1,34 @@
-import Voting from "./screens/Voting.jsx";
-import Duel from "./screens/Duel.jsx";
-import Curves from "./screens/Curves.jsx";
-import Cascade from "./screens/Cascade.jsx";
+import { href, useRoute } from "./lib.js";
+import Overview from "./screens/Overview.jsx";
+import Journal from "./screens/Journal.jsx";
+import Experiment from "./screens/Experiment.jsx";
+
+const TABS = [
+  ["thi-nghiem", "Thí nghiệm"],
+  ["tong-quan", "Tổng quan"],
+  ["nhat-ky", "Nhật ký 500 câu"],
+];
 
 export default function App() {
+  const [tab = "thi-nghiem", ...rest] = useRoute();
   return (
     <div className="app">
-      <header className="hero">
-        <h1>Model nhỏ nghĩ lâu hơn có giỏi hơn không?</h1>
-        <p>Tái lập Snell và cộng sự (2024) trên 500 câu toán MATH-500: Qwen2.5-0.5B sinh nhiều lời giải, một PRM chấm điểm từng bước.</p>
-        <nav>
-          <a href="#b1">1. Một câu hỏi</a>
-          <a href="#b0">Thử thách</a>
-          <a href="#b2">2. Kết quả</a>
-          <a href="#b3">3. Cải tiến</a>
+      <header className="top">
+        <div className="brand">
+          <strong>Test-time compute trên MATH-500</strong>
+          <span>Qwen2.5-0.5B-Instruct · PRM Skywork-o1-Open-PRM-1.5B · 500 câu</span>
+        </div>
+        <nav className="tabs">
+          {TABS.map(([id, label]) => (
+            <a key={id} href={href(id)} className={tab === id ? "on" : ""}>{label}</a>
+          ))}
         </nav>
       </header>
-      <section id="b1"><Voting /></section>
-      <section id="b0"><Duel /></section>
-      <section id="b2"><Curves /></section>
-      <section id="b3"><Cascade /></section>
+      <main>
+        {tab === "nhat-ky" ? <Journal params={rest} />
+          : tab === "tong-quan" ? <Overview />
+          : <Experiment params={rest} />}
+      </main>
     </div>
   );
 }
